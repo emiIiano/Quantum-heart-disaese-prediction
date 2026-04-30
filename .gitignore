@@ -1,0 +1,22 @@
+# virtual environment
+venv/
+.venv/
+env/
+
+# python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# jupyter checkpoints
+.ipynb_checkpoints/
+
+# mac junk
+.DS_Store
+
+# environment variables
+.env
+
+# vscode settings (optional — remove this if your team shares vscode configs)
+.vscode/

@@ -1,34 +1,53 @@
-import preprocess
+import json
+import time
 import pandas as pd
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import classification_report
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    roc_auc_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from preprocess import X_train, X_test, y_train, y_test, X
 
 rf_model = RandomForestClassifier()
 rf_model.fit(X_train, y_train)
 
+# inference time per sample
+start = time.perf_counter()
 y_pred = rf_model.predict(X_test)
+end = time.perf_counter()
+inference_ms = ((end - start) / len(X_test)) * 1000
 
-rf_score = rf_model.score(X_test, y_test)
-
-
+# str report
 def store_rf():
-    store_results = classification_report(y_test, y_pred)
-    return store_results
-store_rf()
+    return classification_report(y_test, y_pred)
 
 rf_results = store_rf()
 
+# metrics dict
+rf_metrics = {
+    "accuracy":     round(accuracy_score(y_test, y_pred), 4),
+    "auc_roc":      round(roc_auc_score(y_test, y_pred), 4),
+    "f1":           round(f1_score(y_test, y_pred), 4),
+    "precision":    round(precision_score(y_test, y_pred), 4),
+    "recall":       round(recall_score(y_test, y_pred), 4),
+    "inference_ms": round(inference_ms, 4),
+}
 
+# save info to shared result file
+try:
+    with open("data/classical_results.json", "r") as f:
+        all_results = json.load(f)
+except FileNotFoundError:
+    all_results = {}
 
-#importances
-'''
-rf.feature_importances_
+all_results["Random Forest"] = rf_metrics
 
-features = pd.DataFrame(rf.feature_importances_, index = X.columns)
+with open("data/classical_results.json", "w") as f:
+    json.dump(all_results, f, indent=2)
 
-features.head(14)
-
-'''
-
+print("Random Forest metrics saved to data/classical_results.json")
+print(rf_results)
